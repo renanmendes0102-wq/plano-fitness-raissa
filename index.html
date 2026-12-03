@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Plano Fitness — Raíssa</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Treinos, check-in, dieta e evolução. Seus dados ficam salvos só no seu aparelho.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Plano Fitness">
+<meta name="theme-color" content="#d6336c">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f6f3f7;--card:#fff;--tx:#241b2b;--mut:#6f6578;--line:#e8e1ec;--ac:#d6336c;--ac2:#fde7ef;--ok:#1f8f55;--okbg:#e3f6ec;--warn:#b45309;--warnbg:#fff3df;--fill:#ece6f0;--sh:0 1px 2px rgba(36,27,43,.06),0 4px 14px rgba(36,27,43,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#141016;--card:#211a26;--tx:#f3eef6;--mut:#a99eb3;--line:#35293c;--ac:#f06595;--ac2:#3a1f2c;--ok:#4ade80;--okbg:#17301f;--warn:#fbbf24;--warnbg:#33260d;--fill:#322838;--sh:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#app{max-width:640px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))}
+body.hastimer #app{padding-bottom:calc(168px + env(safe-area-inset-bottom))}
+h1{font-size:23px;line-height:1.2;margin:6px 0 2px;letter-spacing:-.3px}
+h2{font-size:18px;margin:0 0 10px;letter-spacing:-.2px}
+h3{font-size:16px;margin:14px 0 6px}
+p{margin:6px 0}
+.sub{color:var(--mut);font-size:14px;margin:0 0 8px}
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ok);background:var(--okbg);border-radius:99px;padding:4px 10px;white-space:nowrap;margin-top:8px}
+.pill.bad{color:var(--warn);background:var(--warnbg)}
+.tabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--bg);padding:8px 0 10px;margin:0 0 6px}
+.tabs button{min-height:44px;border:0;border-radius:12px;background:var(--fill);color:var(--tx);font-weight:600;font-size:14px;line-height:1.1;font-family:inherit;padding:6px 2px}
+.tabs button.on{background:var(--ac);color:#fff}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:14px;margin:0 0 12px;border:1px solid var(--line)}
+details.card{padding:0}
+details.card>summary{list-style:none;cursor:pointer;min-height:48px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-weight:650}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"›";margin-left:auto;font-size:22px;color:var(--mut);transition:transform .15s}
+details.card[open]>summary::after{transform:rotate(90deg)}
+details.card>.body{padding:2px 14px 14px}
+.exsum{display:flex;flex-direction:column;min-width:0}
+.exsum small{color:var(--mut);font-weight:500;font-size:13px}
+.dot{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:#fff}
+.dot.on{background:var(--ok);border-color:var(--ok)}
+.btn{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-weight:600;font-size:15px;line-height:1.15;font-family:inherit;cursor:pointer}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.sm{min-height:44px;padding:6px 10px;font-size:14px}
+.btn.ghost{background:transparent}
+.btn:active{opacity:.75}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.row{display:flex;gap:8px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.tgl{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 12px;margin:6px 0;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-weight:500;font-size:16px;line-height:1.25;font-family:inherit;text-align:left;cursor:pointer}
+.tgl.on{border-color:var(--ok);background:var(--okbg)}
+.sw{flex:none;width:50px;height:30px;border-radius:99px;background:var(--fill);position:relative;transition:background .15s}
+.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.tgl.on .sw{background:var(--ok)}
+.tgl.on .sw i{transform:translateX(20px)}
+label.f{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px;font-weight:600}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--tx);font-size:16px;line-height:1.2;font-family:inherit;padding:8px 12px;appearance:none;-webkit-appearance:none;min-width:0}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 18px) 19px,calc(100% - 13px) 19px;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+textarea{min-height:90px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+input[type=date]{min-width:0}
+.bar{height:12px;border-radius:6px;background:var(--fill);overflow:hidden;margin:8px 0 4px}
+.bar>div{height:100%;background:var(--ac);border-radius:6px;transition:width .25s}
+.bar.ok>div{background:var(--ok)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:6px 0}
+.kpi{background:var(--ac2);border-radius:14px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:20px;line-height:1.2}
+.kpi span{font-size:12px;color:var(--mut)}
+.tblw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--mut);text-align:left;font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line)}
+td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}
+th.r,td.r{text-align:right}
+tr.me td{font-weight:700;color:var(--ac)}
+tr.go{cursor:pointer}
+.tag{display:inline-block;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:600;background:var(--fill);margin:1px 2px 1px 0}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+.callout{background:var(--warnbg);color:var(--tx);border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:14px;border-left:4px solid var(--warn)}
+.callout b{color:var(--warn)}
+.note{background:var(--ac2);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.mut{color:var(--mut);font-size:14px}
+ol.steps{margin:8px 0;padding-left:22px}
+ol.steps li{margin:8px 0}
+.vid{display:flex;align-items:center;min-height:44px;padding:8px 12px;margin:6px 0;border-radius:12px;background:var(--ac2);color:var(--tx);text-decoration:none;font-size:14px;font-weight:600;gap:8px}
+.vid small{display:block;color:var(--mut);font-weight:500}
+.datenav{display:grid;grid-template-columns:48px 1fr 48px;gap:6px;margin:6px 0}
+.datenav .btn{padding:6px 0}
+.today{width:100%;margin-top:6px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+.chip{flex:none;min-height:44px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-weight:600;font-size:14px;line-height:1;font-family:inherit}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--fill);padding:4px;border-radius:14px;margin:0 0 12px}
+.seg.s3{grid-template-columns:repeat(3,1fr)}
+.seg button{min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--tx);font-weight:600;font-size:14px;line-height:1.15;font-family:inherit}
+.seg button.on{background:var(--card);box-shadow:var(--sh);color:var(--ac)}
+.item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.item .nm{flex:1;min-width:0}
+.item .nm small{display:block;color:var(--mut);font-size:12px}
+.item .nv{font-size:13px;text-align:right;white-space:nowrap}
+.opt{padding:10px 0;border-top:1px solid var(--line)}
+.opt:first-of-type{border-top:0}
+.opt small{color:var(--mut)}
+.timer{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(0,0,0,.12);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.timer[hidden]{display:none}
+.timer .in{max-width:640px;margin:0 auto}
+.tdisp{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;min-width:96px;letter-spacing:-1px}
+.timer .r1{display:flex;align-items:center;gap:8px}
+.timer .r1 .btn{flex:1}
+.timer .r2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.timer.pulse{animation:pulse .7s ease-in-out 6}
+.timer.pulse .tdisp{color:var(--ac)}
+@keyframes pulse{0%,100%{background:var(--card)}50%{background:var(--ac2)}}
+svg.ch{width:100%;height:auto;display:block}
+.flash{color:var(--ok);font-size:14px;font-weight:600;margin:6px 0}
+.flash.bad{color:var(--warn)}
+.foot{color:var(--mut);font-size:12px;text-align:center;margin:14px 0 6px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="timer" class="timer" hidden>
+  <div class="in">
+    <div class="r1"><div class="tdisp" id="tdisp" aria-live="off">01:30</div><button class="btn pri" id="tgo" type="button">Iniciar</button><button class="btn" id="treset" type="button">Zerar</button></div>
+    <div class="r2"><button class="chip" data-s="60" type="button">60 s</button><button class="chip on" data-s="90" type="button">90 s</button><button class="chip" data-s="120" type="button">120 s</button></div>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+
+/* ================= DADOS ================= */
+var LT='YouTube · Leandro Twin';
+function E(id,name,sets,top,rest,steps,vids,time){return {id:id,name:name,sets:sets,top:top,rest:rest,steps:steps,vids:vids,time:!!time};}
+function V_(t,id,site){return {t:t,id:id,site:site||LT};}
+
+var WORKOUTS={
+  A:{name:'Treino A',day:'Quarta',focus:'Glúteo e posterior de coxa'},
+  B:{name:'Treino B',day:'Quinta',focus:'Costas e superiores'},
+  C:{name:'Treino C',day:'Sábado',focus:'Glúteo, quadríceps e costas'}
+};
+
+var EX={
+A:[
+E('A1','Elevação pélvica (barra ou máquina)','4x8–12',12,90,[
+['Posição','Apoie a parte de cima das costas no banco. Pés no chão, na largura do quadril, joelhos dobrados. Barra (com protetor) ou a máquina bem presa no quadril.'],
+['Suba','Aperte o glúteo e empurre o quadril para cima até ombros, quadril e joelhos ficarem em linha reta.'],
+['Segure','Fique 1 segundo lá em cima, queixo levemente para baixo, costelas baixas. Não arqueie a lombar.'],
+['Desça','Volte devagar até o quadril quase tocar o chão e repita.']],
+[V_('Como fazer elevação pélvica','ptK0azwOXwM')]),
+E('A2','Stiff (barra ou halteres)','3x10–12',12,90,[
+['Posição','Em pé, pés na largura do quadril, joelhos só um pouco dobrados, peso na frente das coxas.'],
+['Desça','Leve o quadril para trás, como quem fecha uma porta com o bumbum. A barra desce rente à perna.'],
+['Coluna','Mantenha as costas retas e o peito aberto. Desça até sentir a parte de trás da coxa alongar.'],
+['Suba','Empurre o chão e leve o quadril para frente, apertando o glúteo no final.']],
+[V_('Como fazer stiff','u1E3_u2gJYE')]),
+E('A3','Cadeira flexora','3x12–15',15,60,[
+['Ajuste','Regule o apoio acima do joelho e deixe o rolo perto do tornozelo.'],
+['Puxe','Dobre os joelhos levando o rolo para baixo, sem tirar o quadril do banco.'],
+['Volte','Suba devagar, em uns 2 a 3 segundos, até esticar quase tudo.']],
+[V_('Como fazer cadeira flexora','Zss6E3VU6X0')]),
+E('A4','Abdução de quadril na máquina','3x15–20',20,60,[
+['Posição','Sente com as costas e o quadril encostados no banco. Joelhos apoiados nas almofadas.'],
+['Abra','Abra as pernas até onde for confortável, sem balançar o tronco.'],
+['Volte','Feche devagar, sem deixar o peso bater. Pode inclinar o tronco um pouco para frente para sentir mais o glúteo.']],
+[V_('Como fazer cadeira abdutora','e2gmqTG1OgQ'),V_('Abdução de quadril na máquina (outra demonstração)','tzPQ6k5fsvQ','YouTube · Paulo Sérgio Personal')]),
+E('A5','Coice na polia (glúteo no cabo)','3x12–15 cada perna',15,60,[
+['Posição','Prenda a tornozeleira na polia baixa. Incline o tronco um pouco para frente e segure na máquina. Joelho de apoio levemente dobrado.'],
+['Chute','Leve a perna para trás estendendo o quadril. Aperte o glúteo no final, sem arquear a lombar.'],
+['Volte','Traga a perna de volta devagar. Faça todas as repetições de um lado e depois troque.'],
+['Cuidado','Não precisa chutar alto. Abdômen firme para a lombar não trabalhar no lugar do glúteo.']],
+[V_('Como fazer glúteos no cross (4 apoios)','JdHbXlggr6Q'),V_('Glúteo coice na polia sem dor na lombar','S2_Rsx-Ud2w','YouTube · Ana Sensolo')]),
+E('A6','Panturrilha em pé','3x12–15',15,60,[
+['Posição','Ombros sob as almofadas (ou segure no apoio), ponta dos pés na borda da plataforma.'],
+['Suba','Suba na ponta dos pés o máximo que der e segure 1 segundo.'],
+['Desça','Desça devagar até alongar bem a panturrilha. Sem pular.']],
+[V_('Como fazer gêmeos em pé','824pMjvGXgc')])
+],
+B:[
+E('B1','Puxada frente (pegada aberta)','4x8–12',12,90,[
+['Posição','Sente com as coxas presas. Mãos um pouco mais abertas que os ombros, braços esticados.'],
+['Puxe','Traga a barra até a parte de cima do peito, levando os cotovelos para baixo e para trás.'],
+['Postura','Peito aberto, ombros longe das orelhas. Não jogue o tronco para trás.'],
+['Volte','Suba a barra devagar, esticando os braços e sentindo as costas alongarem.']],
+[V_('Como fazer puxada vertical','pJM_rHhluK8')]),
+E('B2','Remada baixa (triângulo)','3x10–12',12,90,[
+['Posição','Sente com os pés nos apoios e joelhos levemente dobrados. Segure o triângulo, coluna reta.'],
+['Puxe','Primeiro leve as escápulas para trás, depois puxe o triângulo até perto do abdômen, com os cotovelos rentes ao corpo.'],
+['Volte','Estique os braços devagar, deixando as costas alongarem sem arredondar a coluna.']],
+[V_('Remada baixa (com triângulo)','ZmB794zOhdo','YouTube · Lukas Rodrigues Treinador')]),
+E('B3','Remada unilateral com halter (serrote)','3x10–12 cada lado',12,60,[
+['Posição','Apoie uma mão e o joelho do mesmo lado no banco. Costas retas, halter na outra mão.'],
+['Puxe','Leve o cotovelo para trás e para cima, rente ao corpo, como quem dá a partida em um motor.'],
+['Volte','Desça o halter devagar, alongando as costas. Não gire o tronco.']],
+[V_('Como fazer remada com halteres unilateral','m4h4jT9patY')]),
+E('B4','Crucifixo inverso','3x12–15',15,60,[
+['Posição','Na máquina (peck deck invertido), com halteres ou no cross. Peito apoiado ou tronco inclinado, cotovelos levemente dobrados.'],
+['Abra','Abra os braços para trás, guiando com os cotovelos, até a linha dos ombros.'],
+['Volte','Volte devagar, sem encolher os ombros. Carga leve e controlada.']],
+[V_('Como fazer crucifixo inverso','5HDkxzxe400')]),
+E('B5','Supino inclinado com halteres','3x10–12',12,90,[
+['Posição','Banco inclinado (30 a 45 graus). Costas e escápulas coladas no banco, pés firmes no chão.'],
+['Desça','Desça os halteres com controle até a altura do peito, cotovelos um pouco abertos.'],
+['Suba','Empurre para cima sem bater um halter no outro e sem tirar o ombro do banco.']],
+[V_('Como fazer supino inclinado','WP1VLAt8hbM')]),
+E('B6','Desenvolvimento com halteres','3x10–12',12,90,[
+['Posição','Sentada com o encosto ou em pé, halteres na altura dos ombros.'],
+['Empurre','Suba os halteres até quase esticar os braços, com o abdômen firme.'],
+['Cuidado','Não arqueie a lombar. Desça devagar até a linha das orelhas.']],
+[V_('Como fazer desenvolvimento','EuQAfhXBEvs')]),
+E('B7','Rosca direta','2x10–12',12,60,[
+['Posição','Em pé, cotovelos parados ao lado do corpo, palmas para cima.'],
+['Suba','Dobre os cotovelos levando a carga até os ombros, sem balançar o tronco.'],
+['Desça','Volte devagar até esticar quase todo o braço.']],
+[V_('Como fazer rosca direta','Q8TqfD8E7BU')]),
+E('B8','Tríceps na polia','2x12–15',15,60,[
+['Posição','Em pé de frente para a polia alta, cotovelos colados no corpo.'],
+['Empurre','Estique os cotovelos para baixo, só o antebraço se mexe.'],
+['Volte','Suba devagar até a mão chegar perto do peito. Dá para fazer logo depois da rosca (bi-set).']],
+[V_('Como fazer tríceps pulley','dTqDKC0D6P4')])
+],
+C:[
+E('C1','Agachamento livre ou no Smith','4x8–10',10,120,[
+['Posição','Pés um pouco mais abertos que os ombros, pontas dos pés levemente para fora. Barra apoiada nas costas.'],
+['Desça','Leve o quadril para trás e para baixo, joelhos na direção dos pés, peito aberto.'],
+['Profundidade','Desça até onde mantiver a coluna reta e os calcanhares no chão. Mais fundo trabalha mais o glúteo.'],
+['Suba','Empurre o chão com o pé todo e aperte o glúteo no final.']],
+[V_('Como fazer agachamento','zgk71dUUt0Y')]),
+E('C2','Leg press 45° (pés mais altos)','3x10–12',12,90,[
+['Posição','Costas e quadril colados no encosto. Pés na parte de cima da plataforma, na largura dos ombros.'],
+['Desça','Dobre os joelhos com controle até uns 90 graus, sem o quadril descolar do banco.'],
+['Suba','Empurre pelo calcanhar, sem travar os joelhos lá em cima.']],
+[V_('Como fazer leg press','nY8UsiAqwds')]),
+E('C3','Afundo ou agachamento búlgaro','3x10 cada perna',12,90,[
+['Posição','Afundo: um passo grande à frente. Búlgaro: pé de trás apoiado no banco. Tronco levemente inclinado para frente.'],
+['Desça','Dobre os dois joelhos, o da frente acompanha a direção do pé.'],
+['Suba','Empurre pelo calcanhar da perna da frente, apertando o glúteo. Faça todas de um lado e troque.'],
+['Segurança','Se faltar equilíbrio, segure em um apoio ou comece sem carga.']],
+[V_('Como fazer afundos','Umzor-_g-tQ'),V_('Como fazer agachamento búlgaro','IGf9fR4Y7Iw')]),
+E('C4','Puxada pegada neutra ou supinada','3x10–12',12,90,[
+['Posição','Use o triângulo (palmas de frente uma para a outra) ou a barra com palmas viradas para você.'],
+['Puxe','Leve o peito em direção às mãos, cotovelos para baixo e para trás.'],
+['Volte','Suba devagar com os braços esticados, sem deixar os ombros subirem.']],
+[V_('Como fazer puxada vertical','pJM_rHhluK8')]),
+E('C5','Remada na máquina','3x10–12',12,90,[
+['Posição','Peito apoiado no encosto, pés firmes, mãos nas pegadas.'],
+['Puxe','Leve os cotovelos para trás e junte as escápulas.'],
+['Volte','Volte devagar, deixando as costas alongarem sem arredondar a coluna.']],
+[V_('Como fazer remada máquina','QyvIEdEHzHc')]),
+E('C6','Cadeira extensora','3x12–15',15,60,[
+['Ajuste','Costas no encosto, joelho alinhado com o eixo da máquina, rolo na altura do tornozelo.'],
+['Estenda','Estique as pernas sem bater a carga no topo.'],
+['Volte','Desça em uns 2 a 3 segundos, com controle.']],
+[V_('Como fazer cadeira extensora','el3oHblB5DM')]),
+E('C7','Prancha (core)','3x30–45 s',45,45,[
+['Posição','Antebraços no chão, cotovelos sob os ombros, ponta dos pés. Se estiver difícil, apoie os joelhos.'],
+['Linha reta','Corpo em linha reta da cabeça aos calcanhares. Nem quadril caído, nem bumbum para cima.'],
+['Segure','Abdômen firme, respire normal. Pare quando a postura quebrar.']],
+[V_('Como fazer abdominal prancha','qNRqGqESAWU')],true)
+]};
+
+var PLAN=[
+{s:'Seg',l:'Segunda',label:'Pilates',kind:'pilates'},
+{s:'Ter',l:'Terça',label:'Pilates',kind:'pilates'},
+{s:'Qua',l:'Quarta',label:'Treino A — Glúteo e posterior',kind:'A'},
+{s:'Qui',l:'Quinta',label:'Treino B — Costas e superiores',kind:'B'},
+{s:'Sex',l:'Sexta',label:'Pilates',kind:'pilates'},
+{s:'Sáb',l:'Sábado',label:'Treino C — Glúteo, quadríceps e costas',kind:'C'},
+{s:'Dom',l:'Domingo',label:'Descanso',kind:'descanso'}
+];
+
+var START_KG=72,GOAL_KG=60,WATER_GOAL=2500,WATER_MIN=2200,KCAL_MIN=1600,KCAL_MAX=1700,PROT_MIN=105,PROT_MAX=120;
+
+var MEALS=[['cafe','Café da manhã'],['almoco','Almoço'],['lanche','Lanche da tarde'],['jantar','Jantar'],['extra','Extra']];
+var CATS=[['all','Todos'],['prot','Proteínas'],['carb','Carboidratos'],['fruta','Frutas e verduras'],['latic','Laticínios e outros']];
+var QTYS=[['0.5','0,5 porção'],['1','1 porção'],['1.5','1,5 porção'],['2','2 porções'],['3','3 porções'],['4','4 porções']];
+
+function F(id,name,cat,portion,kcal,prot){return {id:id,name:name,cat:cat,portion:portion,kcal:kcal,prot:prot};}
+var FOODS=[
+F('frango-grelhado','Peito de frango grelhado','prot','1 filé médio (120 g)',198,37),
+F('frango-desfiado','Frango desfiado','prot','3 colheres de sopa (90 g)',148,28),
+F('coxa-assada','Coxa ou sobrecoxa assada (sem pele)','prot','1 unidade média (100 g)',170,25),
+F('bife-patinho','Bife magro (patinho)','prot','1 bife médio (100 g)',160,30),
+F('carne-moida','Carne moída magra refogada','prot','3 colheres de sopa (90 g)',165,22),
+F('tilapia','Tilápia ou peixe grelhado','prot','1 filé (150 g)',145,31),
+F('atum','Atum em lata (escorrido)','prot','1 lata pequena (120 g)',130,26),
+F('sardinha','Sardinha em lata','prot','1 lata (80 g)',150,18),
+F('ovo-cozido','Ovo cozido','prot','1 unidade',78,6.5),
+F('ovo-mexido','Ovo mexido','prot','1 unidade',90,6.5),
+F('ovo-frito','Ovo frito','prot','1 unidade',115,6.5),
+F('peito-peru','Peito de peru','prot','2 fatias (40 g)',42,8),
+F('presunto','Presunto magro','prot','2 fatias (40 g)',50,7),
+F('whey','Whey protein','prot','1 scoop (30 g)',120,24),
+F('arroz-branco','Arroz branco cozido','carb','1 colher de sopa cheia (45 g)',58,1.1),
+F('arroz-integral','Arroz integral cozido','carb','1 colher de sopa cheia (45 g)',50,1.2),
+F('feijao-carioca','Feijão carioca (caldo e grãos)','carb','1 concha média (140 g)',110,6.5),
+F('feijao-preto','Feijão preto (caldo e grãos)','carb','1 concha média (140 g)',110,7),
+F('lentilha','Lentilha cozida','carb','1 concha média (140 g)',130,9),
+F('grao-bico','Grão-de-bico cozido','carb','1 concha média (140 g)',160,8),
+F('macarrao','Macarrão cozido','carb','1 xícara (140 g)',190,6.5),
+F('batata-inglesa','Batata inglesa cozida','carb','1 unidade média (150 g)',115,2.5),
+F('batata-doce','Batata-doce cozida','carb','1 unidade média (150 g)',130,2.5),
+F('mandioca','Mandioca ou aipim cozido','carb','1 pedaço médio (100 g)',125,0.6),
+F('pao-frances','Pão francês','carb','1 unidade (50 g)',135,4.5),
+F('pao-integral','Pão de forma integral','carb','1 fatia (30 g)',75,3.5),
+F('tapioca','Tapioca (goma)','carb','2 colheres de sopa (50 g)',170,0.2),
+F('aveia','Aveia em flocos','carb','1 colher de sopa (10 g)',39,1.3),
+F('cuscuz','Cuscuz de milho','carb','1 fatia média (80 g)',90,2),
+F('granola','Granola','carb','1 colher de sopa (15 g)',70,1.5),
+F('banana','Banana','fruta','1 unidade média',90,1.3),
+F('maca','Maçã','fruta','1 unidade média',80,0.4),
+F('mamao','Mamão','fruta','1 fatia grande (150 g)',60,0.7),
+F('laranja','Laranja','fruta','1 unidade média',70,1.2),
+F('morango','Morango','fruta','1 xícara (150 g)',50,1),
+F('manga','Manga','fruta','1 unidade pequena',100,1),
+F('melao','Melão','fruta','1 fatia (150 g)',50,1),
+F('uva','Uva','fruta','1 xícara (100 g)',70,0.7),
+F('abacate','Abacate','fruta','2 colheres de sopa (40 g)',65,0.8),
+F('salada','Salada verde (folhas)','fruta','1 prato (80 g)',15,1),
+F('legumes','Legumes cozidos (mistos)','fruta','1 concha (100 g)',40,1.5),
+F('brocolis','Brócolis cozido','fruta','1 xícara (100 g)',35,3),
+F('abobora','Abóbora cozida','fruta','1 concha (100 g)',40,1),
+F('tomate','Tomate','fruta','1 unidade média',20,1),
+F('cenoura','Cenoura crua ou cozida','fruta','1 unidade média',40,1),
+F('queijo-minas','Queijo minas frescal','latic','1 fatia (30 g)',80,5.5),
+F('mussarela','Queijo mussarela','latic','1 fatia (20 g)',65,5),
+F('requeijao','Requeijão','latic','1 colher de sopa (20 g)',50,2),
+F('ricota','Ricota','latic','1 fatia (30 g)',50,4),
+F('leite-integral','Leite integral','latic','1 copo (200 ml)',120,6.5),
+F('leite-desnatado','Leite desnatado','latic','1 copo (200 ml)',70,7),
+F('iogurte','Iogurte natural','latic','1 pote (170 g)',100,7),
+F('cafe-leite','Café com leite','latic','1 xícara (150 ml)',70,3.5),
+F('cafe-puro','Café puro (sem açúcar)','latic','1 xícara',2,0),
+F('azeite','Azeite de oliva','latic','1 colher de sopa (10 ml)',90,0),
+F('manteiga','Manteiga','latic','1 colher de chá (5 g)',36,0),
+F('pasta-amendoim','Pasta de amendoim','latic','1 colher de sopa (15 g)',90,4)
+];
+
+function M(h,cap,opts){return {h:h,cap:cap,opts:opts};}
+var CARDAPIO=[
+M('Café da manhã','Cerca de 350 kcal e 20 g de proteína. Escolha uma opção.',[
+['2 ovos mexidos + 1 pão francês + 1 fruta','Mamão, banana ou laranja. Café sem açúcar ou com adoçante.','~380 kcal · 22 g'],
+['Iogurte natural + aveia + banana','170 g de iogurte, 3 colheres de sopa de aveia. Whey opcional: 1 scoop a mais de proteína.','~330 kcal · 14 g'],
+['Tapioca com ovo e queijo','2 colheres de sopa de goma, 1 ovo e 1 fatia de queijo minas. Mais 1 fruta.','~340 kcal · 18 g']]),
+M('Almoço','Cerca de 500 kcal e 38 g de proteína. Metade do prato de salada e legumes.',[
+['Frango grelhado + arroz + feijão','120 a 150 g de frango, 4 colheres de sopa de arroz, 1 concha de feijão, salada à vontade.','~520 kcal · 40 g'],
+['Carne magra + arroz + feijão','120 g de patinho ou carne moída magra, 4 colheres de arroz, 1 concha de feijão, legumes.','~540 kcal · 38 g'],
+['Peixe ou ovos + batata','150 g de tilápia (ou 3 ovos) com 1 batata média cozida e salada.','~480 kcal · 36 g']]),
+M('Lanche da tarde','Cerca de 250 kcal e 17 g de proteína.',[
+['Iogurte natural + fruta + 1 colher de aveia','Fácil de levar para o trabalho.','~220 kcal · 12 g'],
+['Sanduíche de pão integral','2 fatias de pão integral com 1 ovo e 1 fatia de queijo branco. Mais 1 fruta pequena.','~280 kcal · 17 g'],
+['Whey + banana','1 scoop de whey (opcional) com água ou leite desnatado e 1 banana.','~220 kcal · 25 g']]),
+M('Jantar','Cerca de 420 kcal e 33 g de proteína. Mais leve que o almoço.',[
+['Omelete de 3 ovos com legumes','Salada à vontade e 1 batata-doce pequena.','~430 kcal · 28 g'],
+['Frango desfiado + arroz + legumes','120 g de frango, 3 colheres de arroz, legumes refogados.','~420 kcal · 36 g'],
+['Carne moída magra com abóbora','120 g de carne moída, purê de abóbora e salada.','~410 kcal · 32 g']]),
+M('Ceia (opcional)','Cerca de 100 kcal. Só se der fome à noite.',[
+['Iogurte natural','1 pote pequeno, sem açúcar.','~90 kcal · 6 g'],
+['1 copo de leite desnatado','Morno ajuda a relaxar para dormir.','~90 kcal · 8 g'],
+['1 ovo cozido','Com uma pitada de sal.','~80 kcal · 6 g']])
+];
+var DICAS=[
+['Água','Beba de 2,2 a 2,5 L por dia. Deixe uma garrafa por perto e use o contador do Check-in.'],
+['Sono','Durma de 7 a 8 horas. Dormir mal aumenta a fome e atrapalha o ganho de músculo.'],
+['Proteína em todas as refeições','Ovos, frango, carne magra, iogurte, feijão e whey (opcional) ajudam a bater a meta sem sofrer.'],
+['Nada radical','Não corte refeições, não faça jejum longo nem corte carboidrato por completo. Perder devagar é perder gordura e manter o glúteo.'],
+['Fim de semana','Pode comer fora ou fazer uma refeição livre. Volte para o plano na refeição seguinte, sem compensar.'],
+['Sem perder peso por 3 semanas?','Revise as porções, aumente a caminhada ou converse com uma nutricionista. Não corte calorias por conta própria abaixo de 1.500 kcal.']
+];
+
+/* ================= UTIL ================= */
+var $app=document.getElementById('app');
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pad(n){return n<10?'0'+n:''+n;}
+function keyOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function todayKey(){return keyOf(new Date());}
+function parseKey(k){var p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function validKey(k){return /^\d{4}-\d{2}-\d{2}$/.test(k||'')&&!isNaN(parseKey(k).getTime());}
+function addDays(k,n){var d=parseKey(k);return keyOf(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n));}
+function wdIdx(k){return (parseKey(k).getDay()+6)%7;}
+function brs(k){var p=k.split('-');return p[2]+'/'+p[1];}
+function brf(k){var p=k.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+var DIAS_LONG=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+function dayTitle(k){return (k===todayKey()?'Hoje · ':'')+DIAS_LONG[wdIdx(k)]+', '+brf(k);}
+function fmt0(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+function fmt1(n){return (Math.round(n*10)/10).toFixed(1).replace('.',',');}
+function fmtL(ml){return String(Math.round(ml/10)/100).replace('.',',');}
+function fold(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function fmtTime(s){return pad(Math.floor(s/60))+':'+pad(s%60);}
+function newId(){return Date.now()+'-'+Math.floor(Math.random()*1e6);}
+function num(v){var n=parseFloat(String(v==null?'':v).replace(',','.'));return isNaN(n)?NaN:n;}
+
+/* ================= ARMAZENAMENTO (localStorage) ================= */
+var P='raissa_app_v1_';
+var DEFAULTS={checkin:{},done:{},hist:{},diary:{},weights:[],drafts:{},ui:{tab:'treinos',dietView:'diario'}};
+var KEYS=Object.keys(DEFAULTS);
+var mem={};
+var storageOK=true;
+var lastSaved=null;
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function loadKey(k){
+  try{var r=window.localStorage.getItem(P+k);if(r!==null&&r!==''){return JSON.parse(r);}}
+  catch(e){if(e&&e.name!=='SyntaxError'){storageOK=false;}}
+  if(mem[k]!==undefined){try{return JSON.parse(mem[k]);}catch(e2){}}
+  return clone(DEFAULTS[k]);
+}
+var S={};
+KEYS.forEach(function(k){S[k]=loadKey(k);});
+(function sanitize(){
+  if(!S.ui||typeof S.ui!=='object'){S.ui=clone(DEFAULTS.ui);}
+  if(!Array.isArray(S.weights)){S.weights=[];}
+  ['checkin','done','hist','diary','drafts'].forEach(function(k){if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k])){S[k]={};}});
+})();
+function stamp(){
+  lastSaved=new Date();
+  var el=document.getElementById('savestat');
+  if(el){el.outerHTML=statusHTML();}
+}
+function statusHTML(){
+  if(!storageOK){return '<span class="pill bad" id="savestat">⚠ Este navegador não está salvando</span>';}
+  var t=lastSaved?' · '+pad(lastSaved.getHours())+':'+pad(lastSaved.getMinutes()):'';
+  return '<span class="pill" id="savestat">✓ Salvo no aparelho'+t+'</span>';
+}
+function save(k){
+  var s=JSON.stringify(S[k]);
+  mem[k]=s;
+  try{window.localStorage.setItem(P+k,s);storageOK=true;}catch(e){storageOK=false;}
+  stamp();
+}
+try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persist();}}catch(e){}
+
+/* ================= ESTADO TEMPORÁRIO DA TELA ================= */
+var T0=todayKey();
+var V={
+  selDay:T0,foodDay:T0,mealKey:'cafe',foodCat:'all',foodQuery:'',foodId:FOODS[0].id,foodQty:'1',
+  man:{name:'',kcal:'',prot:''},wDate:T0,wInput:'',open:{},flash:{},histAll:false,
+  wk:(function(){var k=PLAN[wdIdx(T0)].kind;return (k==='A'||k==='B'||k==='C')?k:'A';})(),
+  importText:'',backupMsg:'',exportText:''
+};
+
+/* ================= LÓGICA DE DADOS ================= */
+var EMPTY_CK={treino:false,pilates:false,bike:false,bikeMin:'',cafe:false,almoco:false,lanche:false,jantar:false,sono:false,agua:0};
+function ck(day){var o={};var s=S.checkin[day]||{};Object.keys(EMPTY_CK).forEach(function(k){o[k]=s[k]!==undefined?s[k]:EMPTY_CK[k];});return o;}
+function setCk(day,patch){var cur=ck(day);Object.keys(patch).forEach(function(k){cur[k]=patch[k];});S.checkin[day]=cur;save('checkin');}
+function score(c){return [c.treino||c.pilates||c.bike,c.cafe,c.almoco,c.lanche,c.jantar,c.agua>=WATER_MIN,c.sono].filter(Boolean).length;}
+function dayItems(day){return S.diary[day]||[];}
+function dayTotals(day){var k=0,p=0;dayItems(day).forEach(function(i){k+=i.kcal;p+=i.prot;});return {kcal:k,prot:p};}
+function hasCk(day){var c=ck(day);return c.treino||c.pilates||c.bike||c.cafe||c.almoco||c.lanche||c.jantar||c.sono||c.agua>0;}
+function histOf(id){var h=S.hist[id]||[];return h.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});}
+function sortedWeights(){return S.weights.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});}
+
+/* ================= COMPONENTES ================= */
+function bar(pct,ok){return '<div class="bar'+(ok?' ok':'')+'"><div style="width:'+Math.max(0,Math.min(100,pct))+'%"></div></div>';}
+function tgl(label,on,attrs){return '<button type="button" class="tgl'+(on?' on':'')+'" role="switch" aria-checked="'+(on?'true':'false')+'" '+attrs+'><span>'+label+'</span><span class="sw"><i></i></span></button>';}
+function det(key,summary,body,defOpen,cls){
+  var o=V.open[key];if(o===undefined){o=!!defOpen;}
+  return '<details class="card'+(cls?' '+cls:'')+'" data-k="'+key+'"'+(o?' open':'')+'><summary>'+summary+'</summary><div class="body">'+body+'</div></details>';
+}
+function datenav(scope,day){
+  return '<div class="datenav"><button type="button" class="btn" data-act="dayshift" data-scope="'+scope+'" data-n="-1" aria-label="Dia anterior">◀</button>'+
+  '<input type="date" data-in="date" data-scope="'+scope+'" value="'+day+'" aria-label="Escolher data">'+
+  '<button type="button" class="btn" data-act="dayshift" data-scope="'+scope+'" data-n="1" aria-label="Próximo dia">▶</button></div>'+
+  '<div class="mut" style="text-align:center">'+esc(dayTitle(day))+'</div>'+
+  '<button type="button" class="btn today" data-act="daytoday" data-scope="'+scope+'">Hoje</button>';
+}
+function seg(items,cur,act,extra,cls){
+  return '<div class="seg'+(cls?' '+cls:'')+'">'+items.map(function(it){return '<button type="button" class="'+(it[0]===cur?'on':'')+'" data-act="'+act+'" data-v="'+it[0]+'"'+(extra||'')+'>'+it[1]+'</button>';}).join('')+'</div>';
+}
+
+/* ================= ABA TREINOS ================= */
+function exerciseCard(ex,i){
+  var today=todayKey();
+  var h=histOf(ex.id);var last=h.length?h[h.length-1]:null;
+  var d=S.drafts[ex.id]||{kg:'',reps:''};
+  var isDone=!!S.done[today+'|'+ex.id];
+  var lastReps=last?parseInt(last.reps,10):NaN;
+  var unit=ex.time?'segundos':'repetições por série';
+  var b='';
+  b+='<p class="mut">'+esc(ex.sets)+' · descanso de '+ex.rest+' s entre as séries</p>';
+  b+='<button type="button" class="btn sm ghost" data-act="rest" data-s="'+ex.rest+'">⏱ Usar '+ex.rest+' s no timer</button>';
+  b+='<div class="note">'+(last?'<b>Última carga:</b> '+(last.kg?esc(last.kg).replace('.',',')+' kg':'sem carga')+' × '+esc(last.reps||'—')+(ex.time?' s':' reps')+' (em '+brf(last.date)+')':'Ainda sem carga salva. Preencha abaixo e toque em <b>Salvar carga</b>.')+'</div>';
+  if(last&&!isNaN(lastReps)&&lastReps>=ex.top){b+='<div class="note">🎉 Você chegou no topo das repetições da última vez. Hoje tente subir 1 a 2 kg e voltar para o começo da faixa.</div>';}
+  b+='<div class="grid2"><div><label class="f">'+(ex.time?'Carga (kg, se usar)':'Carga atual (kg)')+'</label><input type="text" inputmode="decimal" data-in="draft" data-ex="'+ex.id+'" data-f="kg" value="'+esc(d.kg)+'" placeholder="'+(last&&last.kg?esc(last.kg):'0')+'"></div>'+
+     '<div><label class="f">'+(ex.time?'Tempo feito (s)':'Reps feitas')+'</label><input type="text" inputmode="numeric" data-in="draft" data-ex="'+ex.id+'" data-f="reps" value="'+esc(d.reps)+'" placeholder="'+(last&&last.reps?esc(last.reps):'0')+'"></div></div>';
+  b+='<div style="margin-top:10px"><button type="button" class="btn pri" style="width:100%" data-act="saveload" data-ex="'+ex.id+'">Salvar carga</button></div>';
+  if(V.flash[ex.id]){b+='<div class="flash'+(V.flash[ex.id].bad?' bad':'')+'">'+esc(V.flash[ex.id].msg)+'</div>';}
+  b+=tgl('Exercício concluído hoje',isDone,'data-act="done" data-ex="'+ex.id+'"');
+  // histórico
+  var hb='';
+  if(!h.length){hb='<p class="mut">Seu histórico aparece aqui depois da primeira carga salva.</p>';}
+  else{
+    hb='<div class="tblw"><table><thead><tr><th>Data</th><th class="r">Carga</th><th class="r">'+(ex.time?'Tempo':'Reps')+'</th><th class="r">Mudou</th><th></th></tr></thead><tbody>';
+    var rows=h.map(function(e,idx){
+      var prev=idx>0?h[idx-1]:null;var ch='—';
+      if(prev){var a=num(e.kg),bb=num(prev.kg);if(!isNaN(a)&&!isNaN(bb)){var df=Math.round((a-bb)*100)/100;ch=df===0?'=':(df>0?'+':'−')+String(Math.abs(df)).replace('.',',')+' kg';}}
+      return '<tr><td>'+brf(e.date)+'</td><td class="r">'+(e.kg?esc(String(e.kg).replace('.',','))+' kg':'—')+'</td><td class="r">'+esc(e.reps||'—')+'</td><td class="r">'+ch+'</td><td class="r"><button type="button" class="btn sm ghost" data-act="delhist" data-ex="'+ex.id+'" data-date="'+e.date+'" aria-label="Apagar este registro">✕</button></td></tr>';
+    }).reverse();
+    hb+=rows.join('')+'</tbody></table></div><p class="mut">Mais recente primeiro. Compare a carga de um dia para o outro.</p>';
+  }
+  b+=det('hist-'+ex.id,'Histórico de cargas ('+h.length+')',hb,false,'in');
+  b+='<p class="mut">Regra simples: fique na faixa de '+unit+' indicada ('+esc(ex.sets)+'). Quando fizer o número de cima em todas as séries com boa postura, suba a carga um pouquinho na próxima vez.</p>';
+  b+='<h3>Passo a passo</h3><ol class="steps">'+ex.steps.map(function(s){return '<li><b>'+esc(s[0])+'.</b> '+esc(s[1])+'</li>';}).join('')+'</ol>';
+  b+=ex.vids.map(function(v){return '<a class="vid" href="https://youtu.be/'+v.id+'" target="_blank" rel="noopener">▶ <span>'+esc(v.t)+'<small>'+esc(v.site)+'</small></span></a>';}).join('');
+  var sum='<span class="dot'+(isDone?' on':'')+'">'+(isDone?'✓':'')+'</span><span class="exsum"><span>'+(i+1)+'. '+esc(ex.name)+'</span><small>'+esc(ex.sets)+(last?' · última: '+(last.kg?String(last.kg).replace('.',',')+' kg':'—'):'')+'</small></span>';
+  return det('ex-'+ex.id,sum,b,false,'ex');
+}
+function viewTreinos(){
+  var today=todayKey();var list=EX[V.wk];
+  var doneCount=list.filter(function(e){return S.done[today+'|'+e.id];}).length;
+  var ti=wdIdx(today);var c=ck(today);var h='';
+  h+=det('rotina','Sua rotina da semana','<table><thead><tr><th>Dia</th><th>O que fazer</th></tr></thead><tbody>'+PLAN.map(function(p,i){return '<tr'+(i===ti?' class="me"':'')+'><td>'+p.l+(i===ti?' (hoje)':'')+'</td><td>'+p.label+'</td></tr>';}).join('')+'</tbody></table><p class="mut">Pode trocar os dias de lugar se precisar. O importante é manter 3 treinos de musculação e 3 de pilates na semana, com um dia de descanso.</p>',true);
+  h+='<div class="card"><h2>Treino de hoje</h2>'+seg([['A','A · Qua'],['B','B · Qui'],['C','C · Sáb']],V.wk,'wk','','s3')+
+     '<p><b>'+WORKOUTS[V.wk].name+'</b> — '+WORKOUTS[V.wk].day+': '+WORKOUTS[V.wk].focus+'. Hoje é '+brf(today)+'.</p>'+
+     bar(doneCount/list.length*100,doneCount===list.length)+'<p class="mut">'+doneCount+' de '+list.length+' exercícios concluídos hoje</p>'+
+     '<button type="button" class="btn" style="width:100%" data-act="cleardone">Limpar concluídos de hoje</button>'+
+     '<p class="mut">Toque em cada exercício para abrir: carga, vídeo de execução e passo a passo. Use o timer de descanso fixo na parte de baixo da tela.</p></div>';
+  h+='<div class="card"><h2>Aquecimento (5 a 8 min)</h2><p>Comece com 5 minutos de bike ou esteira leve. Depois faça 1 série leve do primeiro exercício, só para sentir o movimento, e vá para o treino.</p></div>';
+  h+=list.map(exerciseCard).join('');
+  var pb='<p>Para os dias em que você não conseguir ir à academia por algum imprevisto. Não substitui o treino de força, mas mantém você em movimento e a rotina de pé.</p>'+
+   '<ol class="steps"><li><b>Opção 1 · Moderado contínuo, 30 a 40 min.</b> Pedale em ritmo em que você consegue falar frases curtas (nota 5 a 6 de 10). 5 min mais leve para aquecer e 5 min para desacelerar.</li>'+
+   '<li><b>Opção 2 · Intervalado leve, cerca de 35 min.</b> 5 min de aquecimento, depois 8 vezes: 1 min um pouco mais forte (nota 7 de 10) e 2 min leves. Termine com 5 min bem leve.</li>'+
+   '<li><b>Dicas.</b> Selim na altura do quadril, joelho quase esticado embaixo. Beba água. Se tiver dor no joelho, tontura ou falta de ar fora do normal, pare.</li></ol>'+
+   tgl('Fiz bike em casa hoje',c.bike,'data-act="ck" data-day="'+today+'" data-f="bike"')+
+   (c.bike?'<label class="f">Minutos de bike (opcional)</label><input type="text" inputmode="numeric" data-in="bikemin" data-day="'+today+'" value="'+esc(c.bikeMin)+'" placeholder="35">':'')+
+   '<p class="mut">O que você marcar aqui aparece também no Check-in diário.</p>';
+  h+=det('planob','Plano B — Bike em casa',pb,false);
+  return h;
+}
+
+/* ================= ABA CHECK-IN ================= */
+function activityTags(day){
+  var c=ck(day);var k=PLAN[wdIdx(day)].kind;var t=[];
+  if(c.treino){t.push(k==='A'||k==='B'||k==='C'?'Treino '+k:'Treino');}
+  if(c.pilates){t.push('Pilates');}
+  if(c.bike){t.push('Bike'+(c.bikeMin?' '+c.bikeMin+' min':''));}
+  return t;
+}
+function viewCheckin(){
+  var day=V.selDay;var c=ck(day);var wi=wdIdx(day);var plan=PLAN[wi];var sc=score(c);var h='';
+  var tl=(plan.kind==='A'||plan.kind==='B'||plan.kind==='C')?WORKOUTS[plan.kind].name+' feito':(plan.kind==='descanso'?'Musculação ou caminhada leve feita':'Musculação feita');
+  h+='<div class="card"><h2>Check-in do dia</h2>'+datenav('ck',day)+
+     '<p style="margin-top:12px"><b>'+plan.l+':</b> '+plan.label+'</p>'+bar(sc/7*100,sc===7)+'<p class="mut">'+sc+' de 7 itens feitos neste dia <br>(Treino, Pilates ou Bike contam como 1 item)</p>'+
+     tgl(tl,c.treino,'data-act="ck" data-day="'+day+'" data-f="treino"')+
+     tgl('Pilates feito',c.pilates,'data-act="ck" data-day="'+day+'" data-f="pilates"')+
+     tgl('Bike em casa (Plano B)',c.bike,'data-act="ck" data-day="'+day+'" data-f="bike"')+
+     (c.bike?'<label class="f">Minutos de bike (opcional)</label><input type="text" inputmode="numeric" data-in="bikemin" data-day="'+day+'" value="'+esc(c.bikeMin)+'" placeholder="35">':'')+
+     tgl('Café da manhã',c.cafe,'data-act="ck" data-day="'+day+'" data-f="cafe"')+
+     tgl('Almoço',c.almoco,'data-act="ck" data-day="'+day+'" data-f="almoco"')+
+     tgl('Lanche da tarde',c.lanche,'data-act="ck" data-day="'+day+'" data-f="lanche"')+
+     tgl('Jantar',c.jantar,'data-act="ck" data-day="'+day+'" data-f="jantar"')+
+     tgl('Dormi 7 a 8 horas',c.sono,'data-act="ck" data-day="'+day+'" data-f="sono"')+'</div>';
+  h+='<div class="card"><h2>Água</h2>'+bar(c.agua/WATER_GOAL*100,c.agua>=WATER_MIN)+
+     '<p><b>'+fmt0(c.agua)+' ml</b> ('+fmtL(c.agua)+' L) de '+fmt0(WATER_GOAL)+' ml</p>'+
+     '<div class="grid2">'+
+     '<button type="button" class="btn pri" data-act="water" data-n="800">+800 ml</button>'+
+     '<button type="button" class="btn pri" data-act="water" data-n="1000">+1 L</button>'+
+     '<button type="button" class="btn pri" data-act="water" data-n="1500">+1,5 L</button>'+
+     '<button type="button" class="btn" data-act="water" data-n="250">+250 ml</button>'+
+     '<button type="button" class="btn" data-act="water" data-n="-250">−250 ml</button>'+
+     '<button type="button" class="btn" data-act="water" data-n="zero">Zerar</button></div>'+
+     '<p class="mut">Meta de cerca de 2,5 L por dia. O item de água conta como feito a partir de 2,2 L.</p></div>';
+  // resumo semana
+  var mon=addDays(day,-wi);var wkKeys=[];for(var i=0;i<7;i++){wkKeys.push(addDays(mon,i));}
+  var complete=0,trained=0;
+  var rows=wkKeys.map(function(k,i){
+    var x=ck(k);var s=score(x);if(s===7){complete++;}
+    if(PLAN[i].kind!=='descanso'&&(x.treino||x.pilates||x.bike)){trained++;}
+    var tags=activityTags(k);
+    return '<tr class="go'+(k===day?' me':'')+'" data-act="goday" data-day="'+k+'"><td>'+PLAN[i].s+' '+brs(k)+'</td><td>'+PLAN[i].label.split(' — ')[0]+(tags.length?'<br><span class="mut">'+esc(tags.join(' · '))+'</span>':'')+'</td><td class="r">'+(s===7?'<span class="tag ok">Completo</span>':s+'/7')+'</td></tr>';
+  });
+  h+='<div class="card"><h2>Resumo da semana</h2><p class="mut">Semana de '+brs(wkKeys[0])+' a '+brs(wkKeys[6])+'. Toque em um dia para abrir.</p><table><thead><tr><th>Dia</th><th>Plano / feito</th><th class="r">Nota</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>'+
+     '<p class="mut">Dias completos: '+complete+' de 7 · Treinos e pilates feitos: '+trained+' de 6</p></div>';
+  // histórico
+  var set={};Object.keys(S.checkin).forEach(function(k){if(hasCk(k)){set[k]=1;}});Object.keys(S.diary).forEach(function(k){if(dayItems(k).length){set[k]=1;}});
+  var days=Object.keys(set).sort().reverse();var shown=V.histAll?days:days.slice(0,30);
+  var hr=shown.map(function(k){
+    var x=ck(k);var t=dayTotals(k);var tags=activityTags(k);var s=score(x);
+    return '<tr class="go" data-act="goday" data-day="'+k+'"><td>'+PLAN[wdIdx(k)].s+' '+brs(k)+'</td><td>'+(tags.length?esc(tags.join(' · ')):'—')+'</td><td class="r">'+(x.agua?fmtL(x.agua):'—')+'</td><td class="r">'+(dayItems(k).length?fmt0(t.kcal)+'<br><span class="mut">'+fmt1(t.prot)+' g</span>':'—')+'</td><td class="r"><span class="tag'+(s===7?' ok':'')+'">'+s+'/7</span></td></tr>';
+  }).join('');
+  h+='<div class="card"><h2>Comparativo dia após dia</h2>'+(days.length?'<p class="mut">Cada dia que você registrou. Toque para abrir.</p><div class="tblw"><table><thead><tr><th>Dia</th><th>Atividade</th><th class="r">Água (L)</th><th class="r">Kcal / Prot.</th><th class="r">Nota</th></tr></thead><tbody>'+hr+'</tbody></table></div>'+(days.length>30?'<button type="button" class="btn ghost" style="width:100%;margin-top:8px" data-act="histall">'+(V.histAll?'Mostrar só os últimos 30 dias':'Ver todos os '+days.length+' dias')+'</button>':''):'<p class="mut">Assim que você marcar algo no check-in, o histórico aparece aqui para você comparar dia após dia.</p>')+'</div>';
+  return h;
+}
+
+/* ================= ABA DIETA ================= */
+function kcalStatus(n){if(n<KCAL_MIN){return 'Faltam '+fmt0(KCAL_MIN-n)+' a '+fmt0(KCAL_MAX-n)+' kcal para a meta.';}if(n<=KCAL_MAX){return 'Você está dentro da meta de 1.600 a 1.700 kcal.';}return 'Passou '+fmt0(n-KCAL_MAX)+' kcal da faixa máxima.';}
+function protStatus(n){if(n<PROT_MIN){return 'Faltam '+fmt1(PROT_MIN-n)+' g de proteína para chegar a 105 g.';}if(n<=PROT_MAX){return 'Você está dentro da meta de 105 a 120 g de proteína.';}return 'Passou '+fmt1(n-PROT_MAX)+' g da faixa máxima de proteína.';}
+function filteredFoods(){
+  var q=fold(V.foodQuery.trim());
+  return FOODS.filter(function(f){if(V.foodCat!=='all'&&f.cat!==V.foodCat){return false;}return !q||fold(f.name+' '+f.portion).indexOf(q)!==-1;});
+}
+function pickerHTML(){
+  var list=filteredFoods();
+  if(!list.length){return '<p class="mut">Não achei esse alimento na lista. Cadastre embaixo, no item manual.</p>';}
+  var sel=list.some(function(f){return f.id===V.foodId;})?V.foodId:list[0].id;V.foodId=sel;
+  var f=FOODS.filter(function(x){return x.id===sel;})[0];var q=parseFloat(V.foodQty)||1;
+  var pk=Math.round(f.kcal*q),pp=Math.round(f.prot*q*10)/10;
+  return '<label class="f">Alimento ('+list.length+')</label><select data-in="foodid">'+list.map(function(x){return '<option value="'+x.id+'"'+(x.id===sel?' selected':'')+'>'+esc(x.name)+'</option>';}).join('')+'</select>'+
+   '<label class="f">Quantidade</label><select data-in="foodqty">'+QTYS.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===V.foodQty?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+
+   '<p>Porção: '+esc(f.portion)+'. Isso dá <b>'+fmt0(pk)+' kcal</b> e <b>'+fmt1(pp)+' g</b> de proteína.</p>'+
+   '<button type="button" class="btn pri" style="width:100%" data-act="addfood">Adicionar ao diário</button>';
+}
+function viewDiario(){
+  var day=V.foodDay;var items=dayItems(day);var t=dayTotals(day);var h='';
+  h+='<div class="card"><h2>Painel do dia</h2>'+datenav('food',day)+
+     '<p class="mut" style="margin-top:10px">Meta: 1.600 a 1.700 kcal e 105 a 120 g de proteína. Os valores são estimativas de porção caseira.</p>'+
+     '<div class="kpis"><div class="kpi"><b>'+fmt0(t.kcal)+'</b><span>kcal no dia<br>meta 1.600–1.700</span></div><div class="kpi"><b>'+fmt1(t.prot)+' g</b><span>proteína no dia<br>meta 105–120 g</span></div></div>'+
+     bar(t.kcal/KCAL_MAX*100,t.kcal>=KCAL_MIN&&t.kcal<=KCAL_MAX)+'<p class="mut">'+kcalStatus(t.kcal)+'</p>'+
+     bar(t.prot/PROT_MAX*100,t.prot>=PROT_MIN)+'<p class="mut">'+protStatus(t.prot)+'</p></div>';
+  h+='<div class="card"><h2>Adicionar alimento</h2><label class="f">Refeição</label><select data-in="meal">'+MEALS.map(function(m){return '<option value="'+m[0]+'"'+(m[0]===V.mealKey?' selected':'')+'>'+m[1]+'</option>';}).join('')+'</select>'+
+     '<div class="chips" style="margin-top:8px">'+CATS.map(function(c){return '<button type="button" class="chip'+(c[0]===V.foodCat?' on':'')+'" data-act="foodcat" data-v="'+c[0]+'">'+c[1]+'</button>';}).join('')+'</div>'+
+     '<label class="f">Buscar alimento</label><input type="search" data-in="foodq" value="'+esc(V.foodQuery)+'" placeholder="Ex.: frango, arroz, banana" autocomplete="off" autocapitalize="off">'+
+     '<div id="foodpicker">'+pickerHTML()+'</div></div>';
+  h+=det('manual','Item manual','<p class="mut">Use quando comer algo que não está na lista. Coloque o nome, as kcal e a proteína da porção que você comeu. O item entra na refeição escolhida acima.</p>'+
+     '<label class="f">Nome do alimento</label><input type="text" data-in="man" data-f="name" value="'+esc(V.man.name)+'" placeholder="Ex.: pizza brotinho">'+
+     '<div class="grid2"><div><label class="f">kcal</label><input type="text" inputmode="decimal" data-in="man" data-f="kcal" value="'+esc(V.man.kcal)+'" placeholder="250"></div><div><label class="f">Proteína (g)</label><input type="text" inputmode="decimal" data-in="man" data-f="prot" value="'+esc(V.man.prot)+'" placeholder="12"></div></div>'+
+     '<div style="margin-top:10px"><button type="button" class="btn pri" style="width:100%" data-act="addmanual">Adicionar item manual</button></div>',false);
+  if(items.length){
+    var g='';
+    MEALS.forEach(function(m){
+      var its=items.filter(function(i){return i.meal===m[0];});if(!its.length){return;}
+      var sk=0,sp=0;its.forEach(function(i){sk+=i.kcal;sp+=i.prot;});
+      g+='<h3>'+m[1]+' <span class="mut">· '+fmt0(sk)+' kcal · '+fmt1(sp)+' g</span></h3>'+its.map(function(i){return '<div class="item"><div class="nm">'+esc(i.name)+'<small>'+esc(i.portion)+'</small></div><div class="nv">'+fmt0(i.kcal)+' kcal<br>'+fmt1(i.prot)+' g</div><button type="button" class="btn sm" data-act="rmfood" data-id="'+esc(i.id)+'" aria-label="Remover">✕</button></div>';}).join('');
+    });
+    h+='<div class="card"><h2>O que você comeu</h2>'+g+'<p style="margin-top:12px"><b>Total do dia: '+fmt0(t.kcal)+' kcal e '+fmt1(t.prot)+' g de proteína.</b></p><button type="button" class="btn" style="width:100%" data-act="clearday">Limpar o dia</button></div>';
+  }
+  var days=Object.keys(S.diary).filter(function(k){return dayItems(k).length;}).sort().reverse().slice(0,14);
+  h+='<div class="card"><h2>Comparativo dos últimos dias</h2>';
+  if(!days.length){h+='<p class="mut">Registre o que você comeu e os dias aparecem aqui para comparar.</p>';}
+  else{h+='<table><thead><tr><th>Dia</th><th class="r">kcal</th><th class="r">Prot.</th><th class="r">Status</th></tr></thead><tbody>'+days.map(function(k){
+    var t2=dayTotals(k);var st=t2.kcal>KCAL_MAX?['Acima','warn']:t2.kcal<KCAL_MIN?['Abaixo','']:t2.prot<PROT_MIN?['Pouca prot.','warn']:['Na meta','ok'];
+    return '<tr class="go" data-act="gofood" data-day="'+k+'"><td>'+PLAN[wdIdx(k)].s+' '+brs(k)+'</td><td class="r">'+fmt0(t2.kcal)+'</td><td class="r">'+fmt1(t2.prot)+' g</td><td class="r"><span class="tag '+st[1]+'">'+st[0]+'</span></td></tr>';}).join('')+'</tbody></table><p class="mut">Meta: 1.600–1.700 kcal e 105–120 g de proteína. Toque em um dia para abrir.</p>';}
+  h+='</div>';
+  return h;
+}
+function viewCardapio(){
+  var h='<div class="card"><h2>Sua meta de alimentação</h2><div class="kpis"><div class="kpi"><b>1.600–1.700</b><span>kcal por dia</span></div><div class="kpi"><b>105–120 g</b><span>proteína por dia</span></div><div class="kpi"><b>2,2–2,5 L</b><span>água por dia</span></div><div class="kpi"><b>7–8 h</b><span>de sono</span></div></div>'+
+   '<p>Déficit moderado para perder cerca de 0,5 kg por semana (72 kg → 60 kg em uns 6 meses), com bastante proteína para preservar a massa muscular e o glúteo. Os valores são estimativas: uma nutricionista pode ajustar para você.</p></div>';
+  CARDAPIO.forEach(function(m){
+    h+='<div class="card"><h2>'+m.h+'</h2><p class="mut">'+m.cap+'</p>'+m.opts.map(function(o,i){return '<div class="opt"><b>Opção '+(i+1)+' · '+esc(o[0])+'</b><br>'+esc(o[1])+'<br><small>'+esc(o[2])+'</small></div>';}).join('')+'</div>';
+  });
+  h+='<div class="card"><h2>Dicas práticas</h2><ol class="steps">'+DICAS.map(function(d){return '<li><b>'+esc(d[0])+'.</b> '+esc(d[1])+'</li>';}).join('')+'</ol></div>';
+  return h;
+}
+function viewDieta(){
+  return seg([['diario','Diário / Calculadora'],['cardapio','Cardápio sugerido']],S.ui.dietView,'dietview')+(S.ui.dietView==='cardapio'?viewCardapio():viewDiario());
+}
+
+/* ================= ABA EVOLUÇÃO ================= */
+function chartSVG(pts){
+  var W=340,H=200,pl=36,pr=14,pt=16,pb=28;var n=pts.length;
+  var vals=pts.map(function(p){return p.kg;}).concat([GOAL_KG]);
+  var mn=Math.floor(Math.min.apply(null,vals))-1,mx=Math.ceil(Math.max.apply(null,vals))+1;if(mx-mn<4){mx=mn+4;}
+  function X(i){return pl+(n===1?(W-pl-pr)/2:i/(n-1)*(W-pl-pr));}
+  function Y(v){return pt+(mx-v)/(mx-mn)*(H-pt-pb);}
+  var step=(mx-mn)>12?4:2;var s='<svg class="ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gráfico do peso ao longo do tempo">';
+  for(var v=Math.ceil(mn/step)*step;v<=mx;v+=step){s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="currentColor" stroke-opacity=".12"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" font-size="11" text-anchor="end" fill="currentColor" fill-opacity=".6">'+v+'</text>';}
+  s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(GOAL_KG)+'" y2="'+Y(GOAL_KG)+'" stroke="#1f8f55" stroke-width="1.5" stroke-dasharray="5 4"/><text x="'+(W-pr)+'" y="'+(Y(GOAL_KG)-5)+'" font-size="11" text-anchor="end" fill="#1f8f55">Meta 60 kg</text>';
+  s+='<polyline fill="none" stroke="#d6336c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="'+pts.map(function(p,i){return X(i)+','+Y(p.kg);}).join(' ')+'"/>';
+  var every=Math.max(1,Math.ceil(n/5));
+  pts.forEach(function(p,i){
+    s+='<circle cx="'+X(i)+'" cy="'+Y(p.kg)+'" r="4" fill="#d6336c" stroke="#fff" stroke-width="1.5"/>';
+    if(i===0||i===n-1||i%every===0){s+='<text x="'+X(i)+'" y="'+(H-8)+'" font-size="11" text-anchor="middle" fill="currentColor" fill-opacity=".7">'+esc(p.label)+'</text>';}
+    if(i===n-1||n<=6){s+='<text x="'+X(i)+'" y="'+(Y(p.kg)-9)+'" font-size="11" text-anchor="middle" font-weight="600" fill="currentColor">'+fmt1(p.kg)+'</text>';}
+  });
+  return s+'</svg>';
+}
+function viewEvolucao(){
+  var sorted=sortedWeights();var cur=sorted.length?sorted[sorted.length-1].kg:START_KG;
+  var lost=START_KG-cur;var rem=Math.max(0,cur-GOAL_KG);var pct=Math.max(0,Math.min(100,lost/(START_KG-GOAL_KG)*100));var h='';
+  h+='<div class="card"><h2>Registrar pesagem</h2><div class="grid2"><div><label class="f">Data</label><input type="date" data-in="wdate" value="'+V.wDate+'"></div><div><label class="f">Peso (kg)</label><input type="text" inputmode="decimal" data-in="winput" value="'+esc(V.wInput)+'" placeholder="72,0"></div></div>'+
+     '<div style="margin-top:10px"><button type="button" class="btn pri" style="width:100%" data-act="addweight">Salvar pesagem</button></div>'+(V.flash.w?'<div class="flash'+(V.flash.w.bad?' bad':'')+'">'+esc(V.flash.w.msg)+'</div>':'')+
+     '<p class="mut">Pese-se 1 vez por semana, no mesmo dia, de manhã, em jejum e com roupa leve. O peso oscila de um dia para o outro, o que importa é a tendência. Se pesar duas vezes na mesma data, vale a última.</p></div>';
+  h+='<div class="card"><h2>Seu progresso</h2><div class="kpis"><div class="kpi"><b>'+fmt1(cur)+' kg</b><span>Peso atual</span></div><div class="kpi"><b>'+fmt1(Math.max(0,lost))+' kg</b><span>Já perdeu</span></div><div class="kpi"><b>'+fmt1(rem)+' kg</b><span>Falta para 60 kg</span></div></div>'+
+     bar(pct,pct>=100)+'<p class="mut">'+Math.round(pct)+'% do caminho entre 72,0 kg e 60,0 kg. Ritmo saudável: cerca de 0,5 kg por semana.</p></div>';
+  if(sorted.length>=1){
+    var pts=[{label:'Início',kg:START_KG}].concat(sorted.map(function(w){return {label:brs(w.date),kg:w.kg};}));
+    h+='<div class="card"><h2>Gráfico de evolução</h2>'+chartSVG(pts)+'<p class="mut">Começa em 72 kg. Linha verde tracejada: meta de 60 kg.</p></div>';
+  }
+  h+='<div class="card"><h2>Pesagens salvas</h2>'+(sorted.length?'<table><thead><tr><th>Data</th><th class="r">Peso</th><th class="r">Variação</th><th></th></tr></thead><tbody>'+sorted.slice().reverse().map(function(w,idx,arr){
+    var prev=idx+1<arr.length?arr[idx+1].kg:START_KG;var d=Math.round((w.kg-prev)*10)/10;var dt=d===0?'=':(d>0?'+':'−')+fmt1(Math.abs(d));
+    return '<tr><td>'+brf(w.date)+'</td><td class="r">'+fmt1(w.kg)+' kg</td><td class="r">'+dt+'</td><td class="r"><button type="button" class="btn sm ghost" data-act="delweight" data-date="'+w.date+'" aria-label="Apagar pesagem">✕</button></td></tr>';}).join('')+'</tbody></table><p class="mut">A primeira variação é comparada com os 72 kg do início.</p>':'<p class="mut">Nenhuma pesagem ainda. Registre a primeira acima.</p>')+'</div>';
+  return h;
+}
+
+/* ================= RODAPÉ: BACKUP, INSTALAR, SEGURANÇA ================= */
+function viewBackup(){
+  var b='<p>Seus dados ficam só neste aparelho. Faça um backup de vez em quando (e antes de trocar de celular) para nunca perder seu histórico.</p>'+
+   '<div class="grid2"><button type="button" class="btn pri" data-act="export">Baixar backup</button><button type="button" class="btn" data-act="copy">Copiar dados</button></div>'+
+   (V.exportText?'<label class="f">Dados copiados (se precisar, toque e segure para copiar)</label><textarea id="exportbox" readonly>'+esc(V.exportText)+'</textarea>':'')+
+   '<h3>Restaurar backup</h3><p class="mut">Cole os dados aqui ou escolha o arquivo salvo. Isso substitui o que está salvo neste aparelho.</p>'+
+   '<textarea data-in="importtext" placeholder="Cole aqui os dados do backup">'+esc(V.importText)+'</textarea>'+
+   '<div class="grid2" style="margin-top:8px"><button type="button" class="btn" data-act="import">Restaurar dos dados colados</button><label class="btn" style="display:flex;align-items:center;justify-content:center;text-align:center">Escolher arquivo<input type="file" accept=".json,application/json" data-in="importfile" style="display:none"></label></div>'+
+   (V.backupMsg?'<div class="flash'+(V.backupBad?' bad':'')+'">'+esc(V.backupMsg)+'</div>':'');
+  var ins='<ol class="steps"><li><b>Abra no Safari.</b> Abra este endereço no Safari do iPhone.</li><li><b>Compartilhar.</b> Toque no botão Compartilhar (quadrado com uma seta para cima).</li><li><b>Adicionar.</b> Escolha “Adicionar à Tela de Início” e toque em Adicionar.</li></ol>'+
+   '<div class="note"><b>Importante:</b> o app da Tela de Início guarda os dados separado do Safari. O ideal é instalar primeiro e começar a preencher por ele. Se você já usou no Safari, faça o Backup lá e restaure aqui. Use sempre o mesmo para não perder o histórico.</div>';
+  return det('backup','💾 Backup dos dados',b,false)+det('instalar','📲 Adicionar à Tela de Início do iPhone',ins,false)+
+   '<div class="callout"><b>Segurança primeiro.</b> Este plano é um ponto de partida e não substitui médico, nutricionista ou profissional de educação física. Pare se sentir dor aguda, tontura ou falta de ar fora do normal e procure ajuda. Se tiver lesão ou alguma condição de saúde, converse com um profissional antes de começar. Sem dietas extremas, sem remédios para emagrecer.</div>'+
+   '<p class="foot">Plano de 72 kg para 60 kg em cerca de 6 meses. Vídeos de execução dos canais Leandro Twin, Lukas Rodrigues Treinador, Paulo Sérgio Personal e Ana Sensolo. As calorias e proteínas do diário são estimativas de porção caseira. O Safari pode apagar dados de sites que ficam muito tempo sem uso: faça backup de vez em quando.</p>';
+}
+
+/* ================= RENDER ================= */
+var TABS=[['treinos','Treinos'],['checkin','Check-in'],['dieta','Dieta'],['evolucao','Evolução']];
+function render(){
+  var y=window.pageYOffset;
+  var tab=S.ui.tab;var body=tab==='checkin'?viewCheckin():tab==='dieta'?viewDieta():tab==='evolucao'?viewEvolucao():viewTreinos();
+  $app.innerHTML='<div class="hdr"><div><h1>Plano Fitness — Raíssa</h1><p class="sub">Treino, check-in, dieta e evolução. Tudo salvo só no seu celular.</p></div>'+statusHTML()+'</div>'+
+    '<div class="tabs" role="tablist">'+TABS.map(function(t){return '<button type="button" role="tab" class="'+(t[0]===tab?'on':'')+'" data-act="tab" data-v="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>'+
+    body+viewBackup();
+  var tm=document.getElementById('timer');tm.hidden=(tab!=='treinos');
+  document.body.classList.toggle('hastimer',tab==='treinos');
+  window.scrollTo(0,y);
+}
+function refreshPicker(){var el=document.getElementById('foodpicker');if(el){el.innerHTML=pickerHTML();}}
+function goTop(){window.scrollTo(0,0);}
+
+/* ================= TIMER DE DESCANSO ================= */
+var TM={total:90,left:90,running:false,end:0,iv:null,ac:null,pulseT:null};
+var $tm=document.getElementById('timer'),$disp=document.getElementById('tdisp'),$go=document.getElementById('tgo');
+function tmDraw(){
+  $disp.textContent=fmtTime(TM.left);
+  $go.textContent=TM.running?'Pausar':(TM.left===0?'Reiniciar':'Iniciar');
+  Array.prototype.forEach.call($tm.querySelectorAll('[data-s]'),function(b){b.classList.toggle('on',+b.getAttribute('data-s')===TM.total);});
+}
+function beep(){
+  try{
+    var ac=TM.ac;if(!ac){return;}
+    [0,0.28,0.56].forEach(function(dt,i){
+      var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=i===2?1040:880;
+      g.gain.setValueAtTime(0.0001,ac.currentTime+dt);g.gain.exponentialRampToValueAtTime(0.35,ac.currentTime+dt+0.02);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+dt+0.22);
+      o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+dt);o.stop(ac.currentTime+dt+0.25);
+    });
+  }catch(e){}
+}
+function tmTick(){
+  var l=Math.max(0,Math.ceil((TM.end-Date.now())/1000));
+  if(l!==TM.left){TM.left=l;}
+  if(l<=0){tmStop();TM.left=0;beep();$tm.classList.remove('pulse');void $tm.offsetWidth;$tm.classList.add('pulse');clearTimeout(TM.pulseT);TM.pulseT=setTimeout(function(){$tm.classList.remove('pulse');},4500);}
+  tmDraw();
+}
+function tmStop(){TM.running=false;clearInterval(TM.iv);TM.iv=null;}
+function tmStart(){
+  try{if(!TM.ac){var AC=window.AudioContext||window.webkitAudioContext;if(AC){TM.ac=new AC();}}if(TM.ac&&TM.ac.state==='suspended'){TM.ac.resume();}}catch(e){}
+  if(TM.left<=0){TM.left=TM.total;}
+  $tm.classList.remove('pulse');
+  TM.end=Date.now()+TM.left*1000;TM.running=true;clearInterval(TM.iv);TM.iv=setInterval(tmTick,250);tmDraw();
+}
+function tmSet(s){tmStop();TM.total=s;TM.left=s;$tm.classList.remove('pulse');tmDraw();}
+$go.addEventListener('click',function(){if(TM.running){tmStop();tmDraw();}else{tmStart();}});
+document.getElementById('treset').addEventListener('click',function(){tmStop();TM.left=TM.total;$tm.classList.remove('pulse');tmDraw();});
+Array.prototype.forEach.call($tm.querySelectorAll('[data-s]'),function(b){b.addEventListener('click',function(){tmSet(+b.getAttribute('data-s'));});});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&TM.running){tmTick();}});
+tmDraw();
+
+/* ================= BACKUP ================= */
+function buildBackup(){var d={};KEYS.forEach(function(k){if(k!=='ui'){d[k]=S[k];}});return {app:'plano-fitness-raissa',version:1,exportedAt:new Date().toISOString(),data:d};}
+function doExport(){
+  var json=JSON.stringify(buildBackup(),null,2);
+  try{
+    var blob=new Blob([json],{type:'application/json'});var url=URL.createObjectURL(blob);var a=document.createElement('a');
+    a.href=url;a.download='plano-fitness-backup-'+todayKey()+'.json';document.body.appendChild(a);a.click();
+    setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},1500);
+    V.backupMsg='Backup gerado. Se o arquivo não abrir, use “Copiar dados”.';V.backupBad=false;
+  }catch(e){V.exportText=json;V.backupMsg='Não deu para baixar o arquivo. Copie os dados abaixo.';V.backupBad=true;}
+  V.open.backup=true;render();
+}
+function doCopy(){
+  var json=JSON.stringify(buildBackup());V.exportText=json;
+  function done(ok){V.backupMsg=ok?'Dados copiados! Cole em um bloco de notas ou mande para você mesma.':'Não consegui copiar sozinho. Toque no texto abaixo, selecione tudo e copie.';V.backupBad=!ok;V.open.backup=true;render();
+    if(!ok){var t=document.getElementById('exportbox');if(t){t.focus();t.select();}}}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(json).then(function(){done(true);},function(){done(false);});return;}}catch(e){}
+  done(false);
+}
+function applyImport(text){
+  var obj;try{obj=JSON.parse(text);}catch(e){V.backupMsg='Esse texto não parece um backup válido.';V.backupBad=true;render();return;}
+  var d=obj&&obj.data;if(!d||typeof d!=='object'||obj.app!=='plano-fitness-raissa'){V.backupMsg='Esse arquivo não é um backup do Plano Fitness.';V.backupBad=true;render();return;}
+  if(!window.confirm('Restaurar o backup? Isso substitui tudo o que está salvo neste aparelho.')){return;}
+  KEYS.forEach(function(k){if(k==='ui'){return;}if(d[k]!==undefined){var ok=(k==='weights')?Array.isArray(d[k]):(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]));if(ok){S[k]=d[k];save(k);}}});
+  V.importText='';V.exportText='';V.backupMsg='Backup restaurado com sucesso! ✓';V.backupBad=false;V.open.backup=true;render();
+}
+
+/* ================= EVENTOS ================= */
+function scopeKey(s){return s==='food'?'foodDay':'selDay';}
+$app.addEventListener('toggle',function(e){var k=e.target&&e.target.getAttribute&&e.target.getAttribute('data-k');if(k){V.open[k]=e.target.open;}},true);
+
+$app.addEventListener('click',function(e){
+  var el=e.target.closest?e.target.closest('[data-act]'):null;if(!el||!$app.contains(el)){return;}
+  var a=el.getAttribute('data-act');var d=function(n){return el.getAttribute('data-'+n);};var today=todayKey();
+  switch(a){
+    case 'tab':S.ui.tab=d('v');save('ui');render();goTop();break;
+    case 'wk':V.wk=d('v');render();break;
+    case 'dietview':S.ui.dietView=d('v');save('ui');render();break;
+    case 'ck':{var c=ck(d('day'));var p={};p[d('f')]=!c[d('f')];setCk(d('day'),p);render();break;}
+    case 'water':{var day=V.selDay;var cc=ck(day);var n=d('n');var v=n==='zero'?0:Math.max(0,cc.agua+parseInt(n,10));setCk(day,{agua:v});render();break;}
+    case 'done':{var key=today+'|'+d('ex');if(S.done[key]){delete S.done[key];}else{S.done[key]=true;}save('done');render();break;}
+    case 'cleardone':{EX[V.wk].forEach(function(x){delete S.done[today+'|'+x.id];});save('done');render();break;}
+    case 'rest':tmSet(parseInt(d('s'),10));break;
+    case 'saveload':{
+      var id=d('ex');var dr=S.drafts[id]||{};var h=histOf(id);var last=h.length?h[h.length-1]:null;
+      var kg=String(dr.kg||'').trim().replace(',','.');var reps=String(dr.reps||'').trim();
+      if(kg===''&&reps===''){V.flash[id]={msg:'Preencha a carga e/ou as repetições antes de salvar.',bad:true};render();break;}
+      if(kg!==''&&isNaN(num(kg))){V.flash[id]={msg:'A carga precisa ser um número. Ex.: 12,5',bad:true};render();break;}
+      if(kg===''&&last){kg=last.kg;}if(reps===''&&last){reps=last.reps;}
+      var arr=(S.hist[id]||[]).filter(function(x){return x.date!==today;});arr.push({date:today,kg:kg,reps:reps});
+      S.hist[id]=arr;save('hist');delete S.drafts[id];save('drafts');
+      V.flash[id]={msg:'Carga salva! ✓ Já está no histórico.'};V.open['hist-'+id]=true;render();break;}
+    case 'delhist':{var i2=d('ex');if(window.confirm('Apagar este registro do histórico?')){S.hist[i2]=(S.hist[i2]||[]).filter(function(x){return x.date!==d('date');});save('hist');render();}break;}
+    case 'dayshift':{var sk=scopeKey(d('scope'));V[sk]=addDays(V[sk],parseInt(d('n'),10));render();break;}
+    case 'daytoday':{V[scopeKey(d('scope'))]=today;render();break;}
+    case 'goday':V.selDay=d('day');render();goTop();break;
+    case 'gofood':V.foodDay=d('day');render();goTop();break;
+    case 'histall':V.histAll=!V.histAll;render();break;
+    case 'foodcat':V.foodCat=d('v');render();break;
+    case 'addfood':{
+      var list=filteredFoods();var f=list.filter(function(x){return x.id===V.foodId;})[0];if(!f){break;}
+      var q=parseFloat(V.foodQty)||1;
+      var ent={id:newId(),meal:V.mealKey,name:f.name,qty:q,portion:q===1?f.portion:fmt1(q).replace(',0','')+' × '+f.portion,kcal:Math.round(f.kcal*q),prot:Math.round(f.prot*q*10)/10};
+      (S.diary[V.foodDay]=S.diary[V.foodDay]||[]).push(ent);save('diary');render();break;}
+    case 'addmanual':{
+      var nm=V.man.name.trim();var k2=num(V.man.kcal),pr=num(V.man.prot);if(nm===''||isNaN(k2)||isNaN(pr)||k2<0||pr<0){window.alert('Preencha o nome, as kcal e a proteína com números.');break;}
+      (S.diary[V.foodDay]=S.diary[V.foodDay]||[]).push({id:newId(),meal:V.mealKey,name:nm,qty:1,portion:'item manual',kcal:Math.round(k2),prot:Math.round(pr*10)/10});
+      V.man={name:'',kcal:'',prot:''};save('diary');render();break;}
+    case 'rmfood':{var rid=d('id');var nx=dayItems(V.foodDay).filter(function(x){return x.id!==rid;});if(nx.length){S.diary[V.foodDay]=nx;}else{delete S.diary[V.foodDay];}save('diary');render();break;}
+    case 'clearday':{if(window.confirm('Limpar todas as refeições deste dia?')){delete S.diary[V.foodDay];save('diary');render();}break;}
+    case 'addweight':{
+      var w=num(V.wInput);if(isNaN(w)||w<30||w>250){V.flash.w={msg:'Digite um peso entre 30 e 250 kg. Ex.: 71,5',bad:true};render();break;}
+      if(!validKey(V.wDate)){V.flash.w={msg:'Escolha uma data válida.',bad:true};render();break;}
+      var kgw=Math.round(w*10)/10;S.weights=S.weights.filter(function(x){return x.date!==V.wDate;});S.weights.push({date:V.wDate,kg:kgw});save('weights');
+      V.wInput='';V.flash.w={msg:'Pesagem salva! ✓'};render();break;}
+    case 'delweight':{if(window.confirm('Apagar esta pesagem?')){S.weights=S.weights.filter(function(x){return x.date!==d('date');});save('weights');render();}break;}
+    case 'export':doExport();break;
+    case 'copy':doCopy();break;
+    case 'import':applyImport(V.importText);break;
+  }
+});
+
+$app.addEventListener('input',function(e){
+  var el=e.target;var a=el.getAttribute&&el.getAttribute('data-in');if(!a){return;}
+  var g=function(n){return el.getAttribute('data-'+n);};
+  switch(a){
+    case 'draft':{var id=g('ex');var dr=S.drafts[id]||{kg:'',reps:''};dr[g('f')]=el.value;S.drafts[id]=dr;save('drafts');break;}
+    case 'bikemin':setCk(g('day'),{bikeMin:el.value});break;
+    case 'foodq':V.foodQuery=el.value;refreshPicker();break;
+    case 'man':V.man[g('f')]=el.value;break;
+    case 'winput':V.wInput=el.value;break;
+    case 'importtext':V.importText=el.value;break;
+  }
+});
+$app.addEventListener('change',function(e){
+  var el=e.target;var a=el.getAttribute&&el.getAttribute('data-in');if(!a){return;}
+  switch(a){
+    case 'date':{var sk=scopeKey(el.getAttribute('data-scope'));if(validKey(el.value)){V[sk]=el.value;render();}break;}
+    case 'wdate':if(validKey(el.value)){V.wDate=el.value;}break;
+    case 'meal':V.mealKey=el.value;break;
+    case 'foodid':V.foodId=el.value;refreshPicker();break;
+    case 'foodqty':V.foodQty=el.value;refreshPicker();break;
+    case 'importfile':{
+      var f=el.files&&el.files[0];if(!f){break;}var r=new FileReader();
+      r.onload=function(){applyImport(String(r.result));};r.onerror=function(){V.backupMsg='Não consegui ler o arquivo.';V.backupBad=true;render();};r.readAsText(f);el.value='';break;}
+  }
+});
+
+render();
+})();
+</script>
+</body>
+</html>
