@@ -560,7 +560,7 @@ var V={
   selDay:T0,foodDay:T0,mealKey:'cafe',foodCat:'all',foodQuery:'',foodId:FOODS[0].id,foodQty:'1',
   man:{name:'',kcal:'',prot:''},exFor:'',exKind:'corrida',exName:'',exMin:'',exKcal:'',wDate:T0,wInput:'',open:{},flash:{},histAll:false,
   wk:(function(){var k=PLAN[wdIdx(T0)].kind;return (k==='A'||k==='B'||k==='C')?k:'A';})(),
-  importText:'',backupMsg:'',exportText:''
+  importText:'',backupMsg:'',exportText:'',waterTestMsg:'',waterTestBad:false,waterIcsMsg:'',waterIcsBad:false
 };
 
 /* ================= LÓGICA DE DADOS ================= */
@@ -700,11 +700,29 @@ function playWaterVibrate(){
 }
 function notifSupported(){return typeof window.Notification==='function';}
 function notifPerm(){if(!notifSupported()){return 'unsupported';}try{return Notification.permission||'default';}catch(e){return 'unsupported';}}
+function isIOSDevice(){
+  try{
+    var ua=navigator.userAgent||'';
+    if(/iPhone|iPad|iPod/i.test(ua)){return true;}
+    if(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1){return true;}
+  }catch(e){}
+  return false;
+}
+function isStandalonePWA(){
+  try{
+    if(window.navigator.standalone===true){return true;}
+    if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches){return true;}
+  }catch(e){}
+  return false;
+}
 function notifStatusText(){
   var p=notifPerm();
   if(p==='granted'){return 'Notificações permitidas neste aparelho.';}
   if(p==='denied'){return 'Notificações bloqueadas. Ative nas configurações do navegador se quiser o aviso do sistema.';}
-  if(p==='unsupported'){return 'Este navegador não mostra notificações do sistema. O aviso dentro do app continua funcionando.';}
+  if(p==='unsupported'){
+    if(isIOSDevice()&&!isStandalonePWA()){return 'No iPhone, as notificações do sistema só funcionam depois de adicionar o app à Tela de Início.';}
+    return 'Este navegador não mostra notificações do sistema. O aviso dentro do app continua funcionando.';
+  }
   return 'Ainda não pedimos permissão para as notificações.';
 }
 function requestNotifPerm(cb){
@@ -715,26 +733,162 @@ function requestNotifPerm(cb){
     else if(cb){cb(notifPerm());}
   }catch(e){if(cb){cb(notifPerm());}}
 }
-function showSystemNotification(){
-  if(notifPerm()!=='granted'){return;}
+function waterNotifOpts(){
+  var silent=!S.reminders.sound;
+  var opts={body:'Beba um copo de água para manter sua hidratação em dia 💧',icon:'icon-192.png',badge:'icon-192.png',tag:'raissa-agua',renotify:true,silent:silent};
+  if(S.reminders.vibrate&&!silent){opts.vibrate=vibPatternArr(S.reminders.vibPattern);}
+  return opts;
+}
+function activeSWReg(){
+  if(swReg&&swReg.active&&typeof swReg.showNotification==='function'){return swReg;}
+  return null;
+}
+function showSystemNotification(onResult){
+  var settled=false;
+  function done(ok,reason,err){
+    if(settled){return;}
+    settled=true;
+    if(typeof onResult==='function'){
+      try{onResult({ok:!!ok,reason:reason||'',error:err||null});}catch(e){}
+    }
+  }
+  var perm=notifPerm();
+  if(perm!=='granted'){done(false,perm);return;}
   var title='Hora de beber água';
-  var opts={body:'Beba um copo de água para manter sua hidratação em dia 💧',icon:'icon-192.png',badge:'icon-192.png',tag:'raissa-agua',renotify:true,silent:!S.reminders.sound};
-  if(S.reminders.vibrate){opts.vibrate=vibPatternArr(S.reminders.vibPattern);}
-  function fallback(){try{new Notification(title,opts);}catch(e){}}
+  var opts=waterNotifOpts();
+  function showOn(reg){
+    if(!(reg&&reg.active&&typeof reg.showNotification==='function')){
+      return Promise.reject(new Error('Sem Service Worker ativo'));
+    }
+    swReg=reg;
+    return reg.showNotification(title,opts);
+  }
+  function pageFallback(){
+    try{new Notification(title,opts);done(true,'page');}
+    catch(e){done(false,'error',e);}
+  }
+  if(!('serviceWorker' in navigator)){
+    pageFallback();
+    return;
+  }
   try{
-    if(swReg&&swReg.showNotification){swReg.showNotification(title,opts).catch(fallback);return;}
-    if(navigator.serviceWorker&&navigator.serviceWorker.ready){
-      navigator.serviceWorker.ready.then(function(reg){if(reg&&reg.showNotification){return reg.showNotification(title,opts);}fallback();}).catch(fallback);
+    var readyReg=activeSWReg();
+    if(readyReg){
+      readyReg.showNotification(title,opts).then(function(){done(true,'sw');}).catch(function(err){done(false,'error',err);});
       return;
     }
-  }catch(e){}
-  fallback();
+    if(navigator.serviceWorker.ready){
+      var timedOut=false;
+      var timer=setTimeout(function(){timedOut=true;done(false,'error',new Error('Service Worker ainda não ficou ativo'));},8000);
+      navigator.serviceWorker.ready.then(function(reg){
+        clearTimeout(timer);
+        if(timedOut){return;}
+        return showOn(reg);
+      }).then(function(){if(!timedOut){done(true,'sw');}}).catch(function(err){clearTimeout(timer);if(!timedOut){done(false,'error',err);}});
+      return;
+    }
+  }catch(e){done(false,'error',e);return;}
+  done(false,'error');
+}
+function waterTestFeedback(res){
+  var perm=notifPerm();
+  if(res&&res.ok){return 'Notificação enviada! Se não apareceu na barra do celular, confira se o Não Perturbe está desligado.';}
+  if(perm==='denied'||(res&&res.reason==='denied')){return 'Notificações bloqueadas neste navegador — libere nas configurações do site para receber avisos na barra do celular.';}
+  if(perm==='unsupported'||(res&&res.reason==='unsupported')){
+    if(isIOSDevice()&&!isStandalonePWA()){return 'No iPhone, toque em Compartilhar → Adicionar à Tela de Início e abra o app pelo ícone na tela inicial para receber notificações.';}
+    return 'Este navegador não mostra notificações do sistema. O aviso dentro do app funcionou.';
+  }
+  if(perm==='default'||(res&&res.reason==='default')){return 'A permissão de notificações não foi concedida. O aviso dentro do app funcionou.';}
+  return 'O aviso dentro do app funcionou, mas a notificação do sistema falhou. Tente de novo com o app aberto.';
+}
+function setWaterTestMsg(msg,bad){
+  V.waterTestMsg=msg||'';
+  V.waterTestBad=!!bad;
+  var el=document.getElementById('water-test-msg');
+  if(!el){return;}
+  el.hidden=!V.waterTestMsg;
+  el.textContent=V.waterTestMsg;
+  el.className=V.waterTestBad?'flash bad':'flash';
 }
 function reminderSlots(r){
   r=r||S.reminders;var start=hmToMin(r.start),end=hmToMin(r.end),step=clampInterval(r.interval);
   if(start==null||end==null||end<start){return [];}
   var slots=[];for(var t=start;t<=end;t+=step){slots.push(t);}
   return slots;
+}
+function icsEscape(s){
+  return String(s).replace(/\\/g,'\\\\').replace(/\r\n|\n|\r/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');
+}
+function icsFold(line){
+  var out='',bytes=0,i=0;
+  while(i<line.length){
+    var cp=line.charCodeAt(i),ch=line.charAt(i),size=1;
+    if(cp>=0xD800&&cp<=0xDBFF&&i+1<line.length){ch=line.slice(i,i+2);size=4;i+=2;}
+    else{if(cp<0x80){size=1;}else if(cp<0x800){size=2;}else{size=3;}i+=1;}
+    if(bytes+size>75){out+='\r\n ';bytes=1;}
+    out+=ch;bytes+=size;
+  }
+  return out;
+}
+function icsUTCStamp(d){
+  return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+pad(d.getUTCMinutes())+pad(d.getUTCSeconds())+'Z';
+}
+function icsLocalStamp(dayKey,mins){
+  var p=String(dayKey).split('-');
+  var h=Math.floor(mins/60),m=mins%60;
+  return p[0]+p[1]+p[2]+'T'+pad(h)+pad(m)+'00';
+}
+function buildWaterICS(r){
+  r=r||S.reminders;
+  var slots=reminderSlots(r);
+  var day=todayKey();
+  var stamp=icsUTCStamp(new Date());
+  var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Plano Fitness Raissa//Lembrete de Agua//PT','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  slots.forEach(function(mins){
+    var endMins=mins+5;
+    var endDay=day;
+    if(endMins>=24*60){endMins-=24*60;endDay=addDays(day,1);}
+    var hm=minToHM(mins).replace(':','');
+    lines.push('BEGIN:VEVENT');
+    lines.push('UID:agua-'+day.replace(/-/g,'')+'-'+hm+'-raissa@plano-fitness');
+    lines.push('DTSTAMP:'+stamp);
+    lines.push('DTSTART:'+icsLocalStamp(day,mins));
+    lines.push('DTEND:'+icsLocalStamp(endDay,endMins));
+    lines.push('RRULE:FREQ=DAILY');
+    lines.push('SUMMARY:'+icsEscape('💧 Hora de beber água'));
+    lines.push('DESCRIPTION:'+icsEscape('Lembrete do Plano Fitness da Raíssa — beba um copo de água!'));
+    lines.push('TRANSP:TRANSPARENT');
+    lines.push('BEGIN:VALARM');
+    lines.push('TRIGGER:PT0M');
+    lines.push('ACTION:DISPLAY');
+    lines.push('DESCRIPTION:'+icsEscape('Hora de beber água'));
+    lines.push('END:VALARM');
+    lines.push('END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  return lines.map(icsFold).join('\r\n')+'\r\n';
+}
+function downloadWaterICS(){
+  var slots=reminderSlots(S.reminders);
+  if(!slots.length){
+    V.waterIcsMsg='Ajuste o horário inicial e final para gerar os avisos do Calendário.';
+    V.waterIcsBad=true;render();return;
+  }
+  var ics=buildWaterICS(S.reminders);
+  try{
+    var blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url;a.download='lembrete-agua-raissa.ics';
+    a.rel='noopener';document.body.appendChild(a);a.click();
+    setTimeout(function(){if(a.parentNode){document.body.removeChild(a);}URL.revokeObjectURL(url);},1500);
+    V.waterIcsMsg='Arquivo do Calendário gerado. No iPhone, toque em Adicionar todos para salvar os avisos.';
+    V.waterIcsBad=false;
+  }catch(e){
+    V.waterIcsMsg='Não deu para gerar o arquivo do Calendário neste navegador.';
+    V.waterIcsBad=true;
+  }
+  render();
 }
 function slotId(day,mins){return day+'|'+minToHM(mins);}
 function currentDueSlot(now){
@@ -766,10 +920,11 @@ function hideWaterBanner(){
 }
 function fireWaterReminder(opts){
   opts=opts||{};
-  if(opts.system!==false){showSystemNotification();}
   playWaterSound();
   playWaterVibrate();
   showWaterBanner();
+  if(opts.system!==false){showSystemNotification(opts.onSystemResult);}
+  else if(typeof opts.onSystemResult==='function'){opts.onSystemResult({ok:false,reason:'skipped'});}
 }
 function checkWaterReminders(){
   var due=currentDueSlot(new Date());if(due==null){return;}
@@ -781,7 +936,14 @@ function checkWaterReminders(){
 }
 function registerSW(){
   if(!('serviceWorker' in navigator)){return;}
-  try{navigator.serviceWorker.register('./sw.js').then(function(reg){swReg=reg;}).catch(function(){});}catch(e){}
+  try{
+    navigator.serviceWorker.register('./sw.js').then(function(reg){
+      swReg=reg;
+      if(navigator.serviceWorker.ready){
+        navigator.serviceWorker.ready.then(function(readyReg){if(readyReg){swReg=readyReg;}}).catch(function(){});
+      }
+    }).catch(function(){});
+  }catch(e){}
 }
 function startWaterReminderLoop(){
   registerSW();
@@ -805,6 +967,10 @@ function reminderCard(){
     '<div><label class="f">Termina às</label><input type="time" data-in="rem-end" value="'+esc(r.end)+'"></div></div>'+
     '<label class="f">Intervalo</label><select data-in="rem-interval">'+INTERVALS.map(function(n){return '<option value="'+n+'"'+(+r.interval===n?' selected':'')+'>A cada '+n+' min</option>';}).join('')+'</select>'+
     (hmToMin(r.end)<hmToMin(r.start)?'<p class="flash bad">O horário final precisa ser igual ou depois do inicial.</p>':'')+
+    '<h3>Calendário do iPhone</h3>'+
+    '<button type="button" class="btn pri" style="width:100%" data-act="rem-ics">Adicionar avisos no Calendário do iPhone</button>'+
+    '<p class="mut">Funciona mesmo com a tela bloqueada e o app fechado, usando o som e a vibração nativos do Calendário do iPhone.</p>'+
+    (V.waterIcsMsg?'<p class="'+(V.waterIcsBad?'flash bad':'flash')+'" id="water-ics-msg">'+esc(V.waterIcsMsg)+'</p>':'')+
     '<h3>Som da notificação</h3>'+
     tgl(r.sound?'Som ligado':'Som desligado',r.sound,'data-act="rem-sound"')+
     '<label class="f">Tipo de som</label><select data-in="rem-soundtype">'+SOUND_TYPES.map(function(s){return '<option value="'+s[0]+'"'+(r.soundType===s[0]?' selected':'')+'>'+s[1]+'</option>';}).join('')+'</select>'+
@@ -815,6 +981,7 @@ function reminderCard(){
     '<label class="f">Padrão de vibração</label><select data-in="rem-vibpat">'+VIB_PATTERNS.map(function(v){return '<option value="'+v[0]+'"'+(r.vibPattern===v[0]?' selected':'')+'>'+v[1]+'</option>';}).join('')+'</select>'+
     (canVibrate()?'':'<p class="mut">Este navegador ou aparelho não vibra pela web (comum no Safari do iPhone). O aviso e o som continuam funcionando.</p>')+
     '<div style="margin-top:10px"><button type="button" class="btn pri" style="width:100%" data-act="rem-test">Testar notificação</button></div>'+
+    '<p class="'+(V.waterTestBad?'flash bad':'flash')+'" id="water-test-msg"'+(V.waterTestMsg?'':' hidden')+'>'+esc(V.waterTestMsg||'')+'</p>'+
     '<p class="mut">Como este é um app da web, os lembretes funcionam melhor com o app aberto ou adicionado à Tela de Início do celular.</p></div>';
   return h;
 }
@@ -1210,7 +1377,21 @@ $app.addEventListener('click',function(e){
     case 'rem-perm':{unlockAudio();requestNotifPerm(function(){render();});break;}
     case 'rem-sound':{unlockAudio();S.reminders.sound=!S.reminders.sound;saveReminders();render();break;}
     case 'rem-vib':{S.reminders.vibrate=!S.reminders.vibrate;saveReminders();render();break;}
-    case 'rem-test':{unlockAudio();fireWaterReminder();break;}
+    case 'rem-test':{
+      unlockAudio();
+      function runWaterTest(){
+        V.waterTestMsg='';V.waterTestBad=false;
+        render();
+        fireWaterReminder({onSystemResult:function(res){
+          setWaterTestMsg(waterTestFeedback(res),!(res&&res.ok));
+          var permEl=document.getElementById('water-perm');
+          if(permEl){permEl.textContent=notifStatusText();}
+        }});
+      }
+      if(notifPerm()==='default'){requestNotifPerm(function(){runWaterTest();});}
+      else{runWaterTest();}
+      break;}
+    case 'rem-ics':{downloadWaterICS();break;}
     case 'done':{var key=today+'|'+d('ex');if(S.done[key]){delete S.done[key];}else{S.done[key]=true;}save('done');render();break;}
     case 'cleardone':{EX[V.wk].forEach(function(x){delete S.done[today+'|'+x.id];});save('done');render();break;}
     case 'saveload':{
